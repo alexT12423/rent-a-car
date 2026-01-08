@@ -1,0 +1,138 @@
+import tkinter as tk
+from tkinter import messagebox
+from datetime import date
+
+from models.car import Car
+from models.customer import Customer
+from system.car_rental_system import CarRentalSystem
+
+# ===============================
+# Initialisation du système
+# ===============================
+system = CarRentalSystem()
+
+# ===============================
+# Fenêtre principale
+# ===============================
+root = tk.Tk()
+root.title("Rent A Car")
+root.geometry("400x500")
+
+# ===============================
+# Fonctions
+# ===============================
+def add_customer():
+    try:
+        customer = Customer(
+            int(entry_customer_id.get()),
+            entry_first_name.get(),
+            entry_last_name.get(),
+            int(entry_age.get()),
+            entry_license.get()
+        )
+        system.add_customer(customer)
+        messagebox.showinfo("Succès", "Client ajouté avec succès")
+    except Exception as e:
+        messagebox.showerror("Erreur", str(e))
+
+
+def add_car():
+    try:
+        car = Car(
+            int(entry_vehicle_id.get()),
+            entry_brand.get(),
+            entry_model.get(),
+            float(entry_rate.get())
+        )
+        system.add_vehicle(car)
+        messagebox.showinfo("Succès", "Voiture ajoutée avec succès")
+    except Exception as e:
+        messagebox.showerror("Erreur", str(e))
+
+
+def create_rental():
+    try:
+        customer = system.customers[int(entry_customer_index.get())]
+        vehicle = system.vehicles[int(entry_vehicle_index.get())]
+
+        rental = system.create_rental(
+            customer,
+            vehicle,
+            date.today(),
+            date.today().replace(day=date.today().day + int(entry_days.get()))
+        )
+
+        messagebox.showinfo(
+            "Location créée",
+            f"Coût total : {rental.total_cost} €"
+        )
+    except Exception as e:
+        messagebox.showerror("Erreur", str(e))
+
+# ===============================
+# INTERFACE
+# ===============================
+tk.Label(root, text="--- Ajouter un client ---").pack()
+
+entry_customer_id = tk.Entry(root)
+entry_customer_id.pack()
+entry_customer_id.insert(0, "ID Client")
+
+entry_first_name = tk.Entry(root)
+entry_first_name.pack()
+entry_first_name.insert(0, "Prénom")
+
+entry_last_name = tk.Entry(root)
+entry_last_name.pack()
+entry_last_name.insert(0, "Nom")
+
+entry_age = tk.Entry(root)
+entry_age.pack()
+entry_age.insert(0, "Âge")
+
+entry_license = tk.Entry(root)
+entry_license.pack()
+entry_license.insert(0, "Permis")
+
+tk.Button(root, text="Ajouter Client", command=add_customer).pack(pady=10)
+
+# --------------------------------
+tk.Label(root, text="--- Ajouter une voiture ---").pack()
+
+entry_vehicle_id = tk.Entry(root)
+entry_vehicle_id.pack()
+entry_vehicle_id.insert(0, "ID Véhicule")
+
+entry_brand = tk.Entry(root)
+entry_brand.pack()
+entry_brand.insert(0, "Marque")
+
+entry_model = tk.Entry(root)
+entry_model.pack()
+entry_model.insert(0, "Modèle")
+
+entry_rate = tk.Entry(root)
+entry_rate.pack()
+entry_rate.insert(0, "Tarif / jour")
+
+tk.Button(root, text="Ajouter Voiture", command=add_car).pack(pady=10)
+
+# --------------------------------
+tk.Label(root, text="--- Créer une location ---").pack()
+
+entry_customer_index = tk.Entry(root)
+entry_customer_index.pack()
+entry_customer_index.insert(0, "Index Client")
+
+entry_vehicle_index = tk.Entry(root)
+entry_vehicle_index.pack()
+entry_vehicle_index.insert(0, "Index Véhicule")
+
+entry_days = tk.Entry(root)
+entry_days.pack()
+entry_days.insert(0, "Nombre de jours")
+
+tk.Button(root, text="Créer Location", command=create_rental).pack(pady=20)
+
+# ===============================
+root.mainloop()
